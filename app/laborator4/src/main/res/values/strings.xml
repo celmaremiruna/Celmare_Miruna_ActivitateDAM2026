@@ -10,4 +10,11 @@
         <item>Electric</item>
         <item>GPL</item>
     </string-array>
+    <string-array name="Filtre">
+        <item>Toate</item>
+        <item>Benzina</item>
+        <item>Motorina</item>
+        <item>Electric</item>
+        <item>GPL</item>
+    </string-array>
 </resources>

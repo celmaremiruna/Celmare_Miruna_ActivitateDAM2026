@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -16,15 +17,19 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.room.Room;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Activitate3 extends AppCompatActivity {
 
-    private List<Masina> listaMasini=new ArrayList<>();
+    //private List<Masina> listaMasini=new ArrayList<>();
+    private List<Masina> listaDAO=new ArrayList<>();
     private int idModificat=0;
     private MasinaAdapter adapter=null;
+    private Spinner spinnerFiltru;
+    private static MasinaDatabase database;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,29 +42,67 @@ public class Activitate3 extends AppCompatActivity {
             return insets;
         }
         );
+        database= Room.databaseBuilder(this, MasinaDatabase.class,"MasinaDatabase").allowMainThreadQueries().build();
+        listaDAO=database.getMasinaDAO().getAllMasini();
         ListView listView=findViewById(R.id.list_view);
-        listaMasini=(List<Masina>) getIntent().getSerializableExtra("lista");
+        //listaMasini=(List<Masina>) getIntent().getSerializableExtra("lista");
         //adapter=new ArrayAdapter<>(this, android.R.layout.simple_list_item_1,listaMasini);
         //listView.setAdapter(adapter);
-        adapter=new MasinaAdapter(listaMasini,getApplicationContext(),R.layout.special_layout);
+        adapter=new MasinaAdapter(listaDAO,getApplicationContext(),R.layout.special_layout);
         listView.setAdapter(adapter);
+
+        spinnerFiltru=findViewById(R.id.spinnerFiltru);
+        spinnerFiltru.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                incarcaLista();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+
+            }
+        });
+
 
 
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Intent intentModifica=new Intent(getApplicationContext(),ActivitateNoua.class);
-                intentModifica.putExtra("masina", (Parcelable) listaMasini.get(position));
+                intentModifica.putExtra("masina", (Parcelable) listaDAO.get(position));
                 idModificat=position;
                 startActivityForResult(intentModifica,209);
-                Toast.makeText(getApplicationContext(),listaMasini.get(position).toString(),Toast.LENGTH_SHORT).show();
+                Toast.makeText(getApplicationContext(),listaDAO.get(position).toString(),Toast.LENGTH_SHORT).show();
             }
         });
         listView.setOnItemLongClickListener((parent, view, position, id)->{
-            listaMasini.remove(position);
+            database.getMasinaDAO().deleteMasina(listaDAO.get(position));
+            listaDAO.remove(position);
             adapter.notifyDataSetChanged();
             return true;
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        incarcaLista();
+    }
+
+    private void incarcaLista(){
+        List<Masina> rezultat;
+
+        if(spinnerFiltru.getSelectedItemPosition()==0){
+            rezultat=database.getMasinaDAO().getAllMasini();
+        }else{
+            String combustibil=spinnerFiltru.getSelectedItem().toString();
+            rezultat=database.getMasinaDAO().getByCombustibil(combustibil);
+        }
+
+        listaDAO.clear();
+        listaDAO.addAll(rezultat);
+        adapter.notifyDataSetChanged();
     }
 
     @Override
@@ -67,8 +110,10 @@ public class Activitate3 extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if(resultCode==RESULT_OK){
             if(requestCode==209){
-                listaMasini.set(idModificat,data.getParcelableExtra("masina"));
-                adapter.notifyDataSetChanged();
+                Masina modificata=data.getParcelableExtra("masina");
+                modificata.id=listaDAO.get(idModificat).id;
+                database.getMasinaDAO().updateMasina(modificata);
+                incarcaLista();
             }
         }
     }

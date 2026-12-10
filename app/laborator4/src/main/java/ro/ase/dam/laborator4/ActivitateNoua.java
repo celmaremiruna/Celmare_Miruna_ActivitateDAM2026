@@ -2,6 +2,8 @@ package ro.ase.dam.laborator4;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -14,14 +16,19 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.room.Room;
 
 import java.io.Serializable;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class ActivitateNoua extends AppCompatActivity {
 
     private EditText etNume;
     private CheckBox cb4x4;
     private Spinner spinnerCombustibil;
+
+    private static MasinaDatabase database;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +40,8 @@ public class ActivitateNoua extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        database= Room.databaseBuilder(this, MasinaDatabase.class,"MasinaDatabase").allowMainThreadQueries().build();
         etNume = findViewById(R.id.ET_nume);
         cb4x4 = findViewById(R.id.CB_4x4);
         spinnerCombustibil = findViewById(R.id.spinner_combustibil);
@@ -60,6 +69,10 @@ public class ActivitateNoua extends AppCompatActivity {
                 etNume.getText().toString(),
                 cb4x4.isChecked(),
                 spinnerCombustibil.getSelectedItem().toString());
+
+        if(!getIntent().hasExtra("masina")){
+            database.getMasinaDAO().insertMasina(masina);
+        }
 
         Intent intent = new Intent();
         intent.putExtra("masina", (Serializable) masina);

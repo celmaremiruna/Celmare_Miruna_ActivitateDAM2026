@@ -4,10 +4,15 @@ import android.os.Parcel;
 import android.os.Parcelable;
 
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
 
+@Entity(tableName = "Masina")
 public class Masina implements Parcelable, Serializable {
+    @PrimaryKey(autoGenerate = true)
+    public int id;
     public String model;
     public boolean este4x4;
     public String combustibil;
@@ -18,6 +23,21 @@ public class Masina implements Parcelable, Serializable {
         this.combustibil=combustibil;
     }
 
+//    public Masina(int id, String model, boolean este4x4, String combustibil) {
+//        this.id = id;
+//        this.model = model;
+//        this.este4x4 = este4x4;
+//        this.combustibil = combustibil;
+//    }
+
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     protected Masina(Parcel in) {
         model = in.readString();

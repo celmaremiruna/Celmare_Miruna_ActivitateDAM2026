@@ -12,7 +12,7 @@
       </SelectionState>
       <SelectionState runConfigName="app.laborator4">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-10-20T11:41:29.956305Z">
+        <DropdownSelection timestamp="2026-12-08T11:49:25.427333200Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=D:\Software\Android\.android\avd\Medium_Phone_2.avd" />
@@ -22,6 +22,17 @@
         <DialogSelection />
       </SelectionState>
       <SelectionState runConfigName="extra">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-10-20T11:41:29.956305Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=D:\Software\Android\.android\avd\Medium_Phone_2.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="laborator09">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-10-20T11:41:29.956305Z">
           <Target type="DEFAULT_BOOT">
